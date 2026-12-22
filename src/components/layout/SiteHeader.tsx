@@ -6,7 +6,7 @@ import { ViewTransition } from "react";
 import { Logo } from "@/components/ui/Logo";
 import { navLinks, site } from "@/lib/site";
 
-const lien = "fleche flex min-h-11 items-center px-2 font-bouton text-[25px] leading-none sm:px-3 sm:text-[28px]";
+const lien = "fleche flex min-h-11 items-center px-1 font-bouton text-[25px] leading-none min-[390px]:px-2 sm:px-3 sm:text-[28px]";
 
 /**
  * Barre du haut, la même partout. Sur l'accueil, « Projets » ouvre le plan de la balade (popover #plan de Balade.tsx)
@@ -21,16 +21,17 @@ export function SiteHeader() {
       <header
         data-entete=""
         data-nuit=""
-        className="fixed inset-x-0 top-0 z-40 flex h-14 items-center gap-1 bg-fond px-[max(16px,3vw)] text-encre [--fleche:var(--color-pousse)]"
+        className="fixed inset-x-0 top-0 z-40 flex h-14 items-center bg-fond px-[max(16px,3vw)] sm:gap-1 text-encre [--fleche:var(--color-pousse)]"
       >
         <Link
           href="/"
-          className="logo -ml-2 mr-auto flex min-h-11 items-center gap-2.5 px-2 font-bouton text-[25px] leading-none sm:-ml-3 sm:px-3 sm:text-[28px]"
+          className="logo -ml-2 mr-auto flex min-h-11 items-center gap-1.5 px-2 font-bouton min-[390px]:gap-2.5 text-[25px] leading-none sm:-ml-3 sm:px-3 sm:text-[28px]"
         >
           <Logo />
-          {site.brand}
+          {/* Sous 360px de large, il n'y a la place que pour le logo. */}
+          <span className="max-[359px]:sr-only">{site.brand}</span>
         </Link>
-        <nav aria-label="Navigation principale" className="flex gap-1">
+        <nav aria-label="Navigation principale" className="flex sm:gap-1">
           {accueil ? (
             <>
               <button type="button" data-lien="projets" popoverTarget="plan" className={lien}>
