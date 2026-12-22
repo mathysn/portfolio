@@ -5,14 +5,14 @@
 ## Contexte
 Portfolio personnel d'un développeur full-stack basé à Lyon (Mathys NOURRY), en français. Objectif : présenter ses projets et décrocher des missions freelance ou un CDI.
 - **Pages** :
-  - `/` : accueil plein écran, sans nav ;
+  - `/` : la balade, un trajet horizontal dans Lyon, plein écran, un lieu par projet ;
   - `/projets` : grille filtrable ;
   - `/projets/[slug]` : étude de cas en MDX ;
-  - `/contact` : email (avec copie), GitHub, LinkedIn ;
-  - pages techniques : 404, `sitemap.xml`, `robots.txt`, favicon `src/app/icon.svg` (cercle vert, « M » tracé), décliné en `favicon.ico` (16/32/48) et `icon1.png` (192px), rastérisés depuis le SVG avec `sharp` (à régénérer si le SVG change), `src/app/apple-icon.png` (180×180, « M » sur carré vert plein), image de partage `public/og.jpg`.
-- **Stack** : Next.js 16 App Router + Turbopack, React 19, MDX (`@next/mdx`), Tailwind CSS v4 (config CSS-first, pas de `tailwind.config`), TypeScript, pnpm, zod, lucide-react, `@vercel/analytics`.
-- **Origine** : un handoff de design (`design_handoff_portfolio/README.md` + maquettes `.dc.html`, à ouvrir dans un navigateur). C'est la référence visuelle. Depuis, le site a évolué sur demande de Mathys : nav sans « Accueil », cartes simplifiées, grille chronologique, version mobile, ni CV ni formulaire de contact (retirés : on le contacte par email, GitHub ou LinkedIn).
-- **Contenu** : projets réels `mrveto` et `where-are-trail-ruins`. Les placeholders hérités du design ont tous été retirés. Les nouvelles fiches se génèrent avec `docs/prompt-projet-mdx.md`. Une capture reste un placeholder rayé tant que `cover`/`src` n'est pas fourni.
+  - `/contact` : le dernier lieu de la balade en page à part : email (avec copie), GitHub, LinkedIn ;
+  - pages techniques : 404 (la Part-Dieu), `sitemap.xml`, `robots.txt`, icônes `src/app/{icon.svg,favicon.ico,icon1.png,apple-icon.png}` (le logo « M chat » : un M majuscule qui est aussi une tête de chat), image de partage `public/og.jpg`.
+- **Stack** : Next.js 16 App Router + Turbopack, React 19, MDX (`@next/mdx`), Tailwind CSS v4 (config CSS-first, pas de `tailwind.config`), TypeScript, pnpm, zod, `@vercel/analytics`.
+- **Origine** : design « Quatre verts », choisi par Mathys en décembre 2026 sur une maquette interactive. L'ancien design (« verre trempé », aurora et verre dépoli) est gardé sur la branche `ancien-design`. Ni CV ni formulaire de contact : on le contacte par email, GitHub ou LinkedIn.
+- **Contenu** : projets réels `mrveto` et `where-are-trail-ruins`. Les placeholders hérités du design ont tous été retirés. Les nouvelles fiches se génèrent avec `docs/prompt-projet-mdx.md`. Une figure sans `src` affiche un cadre rayé.
 
 ## Travailler avec Mathys
 - Il écrit en français : réponds en français. Il veut un **plan** (mode plan) avant les gros changements.
@@ -33,79 +33,39 @@ Portfolio personnel d'un développeur full-stack basé à Lyon (Mathys NOURRY), 
 - **Web Analytics** : composant `<Analytics />` de `@vercel/analytics/next` dans `layout.tsx`. Il n'envoie rien en local ; en production, il faut que l'onglet Analytics soit activé sur le projet Vercel, sinon `/_vercel/insights/script.js` renvoie une 404.
 - **Tenir ce fichier à jour** : après chaque changement important (nouvelle page ou section, nouveau composant ou hook, changement d'identité visuelle, de structure, de convention ou de schéma du frontmatter, nouveau piège découvert), mets à jour la section concernée de ce CLAUDE.md dans la même tâche, sans attendre qu'on le demande. Retire ce qui n'est plus vrai.
 
-## Identité visuelle (« verre trempé »)
-Thème sombre unique, accent vert, surfaces en verre dépoli au-dessus d'un fond aurora animé. Ambiance sobre, premium, beaucoup d'air.
+## Identité visuelle (« Quatre verts »)
+Lyon en pixels et en quatre couleurs, des chats qui y vivent. Simple, vert, un peu 8-bit, sans ressembler à Minecraft (demande de Mathys).
 
-- **Couleurs** (tokens `@theme` dans `globals.css`, utilisés en classes `bg-*`/`text-*`/`border-*`) :
-
-  | Token | Valeur | Usage |
-  |---|---|---|
-  | `bg` | `#060907` | fond |
-  | `fg` | `#eef2ef` | texte principal |
-  | `fg-strong` | `#f1f5f2` | grands titres |
-  | `fg-soft` | `#e2e8e4` | texte secondaire fort |
-  | `fg-dim` | `#c5cec9` | texte atténué |
-  | `fg-2` | `#b9c4be` | texte de prose, liens de nav inactifs |
-  | `muted` | `#9aa59f` | paragraphes |
-  | `faint` | `#7d8a83` | méta, mono, footers |
-  | `placeholder` | `#6b7770` | placeholders |
-  | `accent` | `#62dc94` | points, eyebrows |
-  | `accent-light` | `#8ff3b8` | mots en italique vert, liens, icônes |
-  | `accent-pale` | `#c3f8d8` | survol des liens |
-  | `on-accent` | `#03130a` | texte sur vert |
-  | `error` | `#f08a7e` | erreurs (`error-msg` : `#f0a398`) |
-  | `warning` | `#e8c36a` | avertissements |
-
-  Traits fins : blanc à 6–12 % (`border-white/8`).
-- **Dégradé vert** (boutons primaires, pastille active, monogramme) : `linear-gradient(180deg, #8ff3b8, #56d68d 55%, #3fc47a)`, avec un halo vert en ombre portée.
-- **Typo** (`next/font/google`, `layout.tsx`) :
-  - `font-display` = **Instrument Serif** 400 (+ italique) pour les titres. L'accent d'un titre est un mot en *italique* `text-accent-light`, par exemple « Projets *récents* ». Exception : le nom de famille sur l'accueil est en non-italique, en dégradé vert.
-  - `font-sans` = **Rubik** pour le texte (400/500, corps 17px/1.6).
-  - `font-mono` = **Geist Mono** pour les eyebrows, labels, méta et le code. Labels en 11–12px MAJUSCULES `tracking-[.06em]`.
-  - Grands titres en `clamp()` avec `leading-[0.9–0.95]` et `tracking-[-0.02em]`.
-- **Verre** : utilitaire `glass` = dégradé blanc translucide + `backdrop-filter: blur(24px) saturate(170%)` (16px sur mobile). Son `::before` dessine un bord de 1px lumineux en haut à gauche. `glass-strong` est plus opaque, pour ce qui flotte au-dessus du contenu (nav, menus). `glass-grid` sert aux tableaux de cellules sombres (dl de méta).
-- **Rayons** :
-  - `rounded-full` : pills (boutons, nav, tags, chips) ;
-  - 32 : CTA ;
-  - 28 : grandes surfaces mobiles ;
-  - 24 : carte des contacts ;
-  - 22 : cartes projet ;
-  - 20 : sommaire, tuiles ;
-  - 18 : cadres d'image, blocs de code ;
-  - 16 : callouts, dl ;
-  - 14 : champs.
-- **Fond** (`Background.tsx`, fixe) :
-  - 4 orbes en `radial-gradient` qui dérivent lentement (`animate-drift1..4`, 26–40 s), 2 seulement sous `md` ;
-  - une grille de 72px masquée vers le haut ;
-  - un grain SVG à 6 %.
-- **Mouvement** :
-  - easing `ease-glass` = `cubic-bezier(.2,.8,.2,1)`, durées 0,2–0,5 s ;
-  - survol : élévation de −2 à −4px ;
-  - appui : scale 0,95–0,98 ;
-  - pastilles qui glissent ;
-  - apparition : fondu + flou + montée.
-  - Tout est désactivé sous `prefers-reduced-motion`.
-- **Icônes** : `lucide-react`, trait 2, 12–18px, `currentColor`. GitHub et LinkedIn sont dessinés à la main dans `ui/BrandIcons.tsx` (retirés de Lucide).
+- **Quatre couleurs, pas une de plus** (tokens dans `globals.css`, les couleurs Tailwind par défaut sont désactivées) : `nuit #10271d`, `mousse #37754a`, `pousse #93bf5b`, `clair #dceda4`. Les seules autres couleurs du site sont celles des captures de projets.
+- **Rôles** : `fond`, `encre`, `relief`, `doux`. Ils s'inversent sous `[data-nuit]`. Dans les pages, utiliser les rôles et pas les couleurs, pour que tout marche de jour comme de nuit. Le texte est toujours en `encre` ; `doux` et `relief` servent aux aplats et aux grands traits (contraste trop faible pour du texte).
+- **Typo** (`layout.tsx`) : `font-titre` = Jersey 25, `font-chapeau` = Jersey 15 (sous-titres, chiffres), `font-bouton` = Jersey 10 (boutons, menus), `font-sans` et `font-mono` = DotGothic16 (texte, code). Ce sont des polices en pixels : pas de gras ni d'italique (`strong` est surligné). Les tailles en multiples de la grille de la police sont les plus nettes.
+- **Formes** : pas d'arrondi, pas d'ombre douce, pas de flou, pas de dégradé (le passage d'un vert à l'autre se fait en tramage de Bayer 4x4). Utilitaires : `cadre` (bord de 4px aux coins entaillés, dessiné en ombre : prévoir 4px autour), `btn`, `btn-clair`, `lien`, `fleche` (petit triangle devant le choix actif d'un menu).
+- **Texte sur un décor** : seuls les grands titres se posent directement sur le ciel. Le petit texte va dans un panneau `cadre bg-fond` marqué `data-panneau`.
+- **Mouvement** : transitions par paliers (`ease-pas`), jamais de rebond. Exigences de Mathys pour les scènes : rien de saccadé, rien de caché par un panneau, aucun chat qui se téléporte, et un trajet lent. Tout est figé sous `prefers-reduced-motion`.
+- **Icônes** : `ui/Picto.tsx`, dessinées en pixels. Pas de bibliothèque d'icônes.
 - **Ton éditorial** : français, première personne, phrases courtes et factuelles, ni superlatifs ni emoji.
 
 ## Commandes et vérification
 `pnpm dev` · `pnpm build` · `pnpm lint` · `npx tsc --noEmit` (si `PageProps`/`LayoutProps` sont introuvables : `npx next typegen`).
 - Vérifier : tsc + lint + build, puis le rendu réel.
 - Captures : Chrome headless (`/c/Program Files/Google/Chrome/Application/chrome.exe --headless=new --screenshot`).
-- Vrai viewport mobile : piloter Chrome via CDP (`Emulation.setDeviceMetricsOverride`). La fenêtre headless ne descend pas sous ~500px, et les captures en iframe faussent parfois les pastilles.
+- Vrai viewport mobile : piloter Chrome via CDP (`Emulation.setDeviceMetricsOverride`). La fenêtre headless ne descend pas sous ~500px, et les captures en iframe faussent parfois le rendu.
 
 ## Données et contenu
-- `src/lib/site.ts` : identité, `brand` de la nav (« mnourry.dev », la partie après le dernier point est verte), email, ville, liens GitHub/LinkedIn, `navLinks`.
+- `src/lib/site.ts` : identité, `brand` de la nav (« mnourry.dev »), email, ville, liens GitHub/LinkedIn, `navLinks`.
 - `content/projets/<slug>.mdx` : un projet par fichier, frontmatter validé par zod dans `src/lib/projects.ts` (le build échoue si invalide).
-  - Champs : `title`, `summary`, `category`, `kind` (web|api|mobile|oss, pour le filtre), `featured` (carte sur 2 colonnes avec photo), `year`, `role`, `period`, `team?`, `stack`, `cover?`, `thumbnail?` (image de la carte phare, à défaut `cover`), `demo?`, `demoLabel?`, `repo?`. `metrics` existe mais n'est plus affiché.
+  - Champs : `title`, `summary`, `category`, `kind` (web|api|mobile|oss, pour le filtre), `featured` (ne sert plus qu'au tri), `year`, `role`, `period`, `team?`, `stack`, `cover?`, `demo?`, `demoLabel?`, `repo?`, `balade?`.
+  - `balade` est le panneau du projet sur l'accueil, tout y est facultatif : `lieu` (clé de `src/lib/lieux.ts`), `texte` (à défaut `summary`), `contexte`, `chiffres` (3 au plus), `captures` (à défaut `cover`).
+- `src/lib/lieux.ts` : les 14 lieux dans l'ordre du trajet, 12 peuvent accueillir un projet. Le lieu d'un projet donne aussi le décor et la lumière (jour ou nuit) de son étude de cas. Sans `lieu`, un projet prend le premier libre ; deux projets avec le même `lieu` font échouer le build ; au-delà de 12, les plus anciens restent sur `/projets` seulement. Les lieux `reserve` n'apparaissent que s'ils ont un projet.
+- Dans `src/lib/projects.ts` :
   - `getAllProjects()` donne l'ordre du site : année décroissante, projets phares d'abord à année égale.
   - `getHeadings()` doit produire les mêmes ids que `rehype-slug` (même github-slugger).
 - `docs/prompt-projet-mdx.md` : prompt à donner dans un autre repo pour générer la fiche MDX d'un projet.
-- Images : `public/projets/<slug>/…`, référencées en `/projets/<slug>/fichier.avif`. Formats : couverture 2400×1200, vignette de carte 1600×1000, figures 16:10.
+- Images : `public/projets/<slug>/…`, référencées en `/projets/<slug>/fichier.avif`. Formats : couverture 2400×1200, captures et figures 1600×1000 (16:10).
   - **Toutes en AVIF** (demande de Mathys). Conversion avec `sharp`, déjà présent dans le store pnpm : `quality 65`, `effort 6`, `chromaSubsampling "4:4:4"` pour garder le texte des captures net. `next.config.ts` sert de l'AVIF (`images.formats`), avec repli WebP puis JPEG.
   - **Seules exceptions** : `og.jpg` et `apple-icon.png`. Les réseaux sociaux n'affichent pas d'aperçu en AVIF, et `apple-icon` n'accepte que PNG ou JPG.
-  - `cover` : le cadre de `ProjectHero` est en 2:1 dès `md` pour l'afficher entière ; il est recadré en 16:10 sur mobile.
-  - `thumbnail` : la carte phare recadre entre 16:10 et 21:9 selon l'écran (`object-cover`), donc le sujet doit tenir dans les 60 % centraux de la hauteur (ex. logo centré sur fond uni).
+  - `cover` : affichée en 2:1 dès `md`, recadrée en 16:10 sur mobile.
+  - `balade.captures` : 16:10. Elles sont tramées en quatre verts dans le navigateur, donc une capture simple et contrastée se lit mieux. La première sert aussi d'image de carte sur `/projets`.
 
 ## Référencement
 But : une recherche « Mathys Nourry » doit faire remonter le site, le LinkedIn et le GitHub.
@@ -113,81 +73,50 @@ But : une recherche « Mathys Nourry » doit faire remonter le site, le LinkedIn
   - `pageMetadata({ title?, description, path, type? })` donne le titre, la description, la canonique et un `openGraph`/`twitter` **complet**. **Toute nouvelle page doit passer par lui** : Next remplace `openGraph` en entier à chaque segment, donc une page sans lui hérite de la carte de partage de l'accueil ;
   - `personJsonLd()` produit le JSON-LD `WebSite` + `Person` de l'accueil (`sameAs` = GitHub et LinkedIn de `site.links`), injecté dans `src/app/page.tsx`.
 - `layout.tsx` : `metadataBase`, `authors`, `robots.googleBot` (aperçus larges), et les valeurs de partage par défaut. Pas de canonique ni d'`index` explicite, qui fuiraient sur la 404.
-- `public/og.jpg` (1200×630, 57 Ko) est statique. C'est un rendu HTML via Chrome headless (polices du site, fond aurora, « Mathys NOURRY », métier · Lyon, logo + `mnourry.dev`), exporté en JPG car WhatsApp ignore les images de plus de ~600 Ko. Il faut le régénérer si le nom, le métier ou le domaine change. Les fiches projet l'utilisent aussi, puisque leurs couvertures AVIF ne passent pas sur les réseaux.
+- `public/og.jpg` (1200×630, 246 Ko) est statique : le décor des quais, le nom, le métier et le logo. En JPG car WhatsApp ignore les images de plus de ~600 Ko et les réseaux n'affichent pas l'AVIF. À refaire si le nom, le métier ou le domaine change. Les fiches projet l'utilisent aussi.
 - Hors code (à faire par Mathys) : Search Console (domaine vérifié par TXT chez OVH, sitemap envoyé), Bing Webmaster Tools, liens vers `mnourry.dev` depuis LinkedIn et GitHub.
 
 ## Architecture
-- `src/app/layout.tsx` : polices, métadonnées (titres `%s - Mathys NOURRY`), viewport, et les éléments **persistants** entre les pages : `Background`, `Navbar`, `ScrollThumb`, `RevealGate`, `Analytics` (Vercel Web Analytics, à la fin du `<body>`). Chaque `page.tsx` enveloppe son contenu dans `<PageTransition>` (React `<ViewTransition>` : fondu entre pages).
-- `src/app/projets/[slug]/page.tsx` : importe `@content/projets/${slug}.mdx` (alias `@content/*` dans tsconfig), `generateStaticParams`, `dynamicParams = false`.
-- `src/mdx-components.tsx` (dans `src/`, requis par `@next/mdx`) :
-  - mapping Markdown (liens, code inline, blockquote) ;
-  - blocs ``` (`rehype-pretty-code`, thème `src/lib/shiki-theme.json`) → `CodeFrame` ;
-  - composants MDX globaux.
-- `src/app/globals.css` :
-  - tokens et variante `short:` ;
-  - utilitaires `glass*`, `btn-*` ;
-  - prose `.prose-glass`, blocs de code ;
-  - view transitions, animation d'entrée, chorégraphie du filtre.
-- Variables d'environnement (`.env.example`) : seulement `NEXT_PUBLIC_SITE_URL` (métadonnées, sitemap, robots). Elle est figée au build : la changer sur Vercel demande un redéploiement.
+- `src/app/layout.tsx` : polices, métadonnées (titres `%s - Mathys NOURRY`), viewport, lien d'évitement, et ce qui **persiste** entre les pages : `SiteHeader` et `Analytics`. Chaque `page.tsx` enveloppe son contenu dans `<PageTransition>` (React `<ViewTransition>`).
+- `src/app/projets/[slug]/page.tsx` : importe `@content/projets/${slug}.mdx` (alias `@content/*` dans tsconfig), `generateStaticParams`, `dynamicParams = false`. Pose `data-nuit` sur la page si le lieu du projet est de nuit.
+- `src/mdx-components.tsx` (dans `src/`, requis par `@next/mdx`) : mapping Markdown, blocs ``` (`rehype-pretty-code`, thème `src/lib/shiki-theme.json`, en quatre verts) → `CodeFrame`, composants MDX globaux.
+- `src/app/globals.css` : tokens, rôles jour/nuit, utilitaires, prose `.prose-verte`, blocs de code, changement de page. `src/components/balade/balade.css` : la balade et les scènes.
+- Variables d'environnement (`.env.example`) : seulement `NEXT_PUBLIC_SITE_URL`. Elle est figée au build : la changer sur Vercel demande un redéploiement.
+
+### Le moteur des scènes (`src/components/balade/moteur/`)
+Du canvas 2D sans bibliothèque, en JavaScript (exclu des règles TypeScript dans `eslint.config.mjs`).
+- **Deux calques** : `fond()` = décor, en pixels entiers, 30 images/s ; `vif()` = personnages, 60 images/s, par-dessus les panneaux. Au téléphone comme sur ordinateur, viser 60 images/s.
+- `moteur.js` : `monterBalade(racine, etapes)` et `monterScene(zone, lieu)`, qui renvoient chacune leur fonction de nettoyage. `Balade.tsx` écrit le HTML (lisible sans JavaScript et par les moteurs de recherche) et le moteur s'y accroche par des attributs `data-*`.
+- `etat.js` : l'état partagé (dimensions, position, lieux). Il ne se modifie que par `regler`, `calque`, `poserToiles` et `poserLieux`.
+- `decor.js` : bâtiments et collines. `scenes.js` : la petite histoire de chaque lieu (`SCENES`), les clics cachés (`CLICS`) et les événements rares (`lance`). `gare.js` : le TGV et ses voyageurs. `vie.js` : roue, fontaines, bateaux. `chat.js` : le chat qui accompagne la visite. `trajet.js` : la vitesse, qui se prolonge si on reclique. `captures.js` : le tramage des captures.
+- `N > 1` = la balade, `N == 1` = une scène seule derrière un titre (`<Scene>`) : certains décors se décalent alors vers la droite pour laisser la place au texte.
+- Un personnage entre et sort par un bord ou une porte. Ce qu'un clic peut interrompre garde sa position et avance avec le temps écoulé.
 
 ## Composants (`src/components/`)
-- **ui/** : primitives réutilisables.
-  - `Button` : variants `primary|glass|soft|link`, tailles `lg|hero|md|sm|xs|adaptive`, `icon` en fin de bouton (dans une pastille sombre pour primary). Rendu en `Link`, `<a>` ou `<button>` selon `href`.
-  - `Badges` : `Tag`, `TagList`, `Category`, `Eyebrow`, `MetaLabel`, `MediaChip`, `SectionLabel`, `StatusBadge`, `PulseDot`.
-  - `Cover` : cadre d'image avec placeholder rayé.
-  - `Zoomable` : rend un `Cover` cliquable et ouvre l'image entière (non recadrée) dans un `<dialog>` natif (`.lightbox` dans `globals.css`). Fermeture par Échap, clic n'importe où ou bouton. L'image pleine n'est chargée qu'à l'ouverture. Utilisé par `Figure` et la couverture de `ProjectHero` quand `src` existe.
-  - `Segmented` : filtre en pills avec pastille glissante.
-  - `Collapsible` : `<details>` animé.
-  - `Breadcrumb`, `BrandIcons`.
-- **layout/** :
-  - `Navbar` (pill, pastille glissante, cachée au scroll sous `lg`) ;
-  - `Background` ;
-  - `Footers` (`HomeFooter`, `SiteFooter`) ;
-  - `PageTransition`, `RevealGate`, `ScrollThumb` (barre de scroll superposée ; la native est masquée sur desktop).
-- **projects/** :
-  - `ProjectsExplorer` : filtre + grille animée ;
-  - `ProjectCard` (phare = 2 colonnes avec photo) ;
-  - `FilterMenu` : menu déroulant du filtre sur mobile ;
-  - `CtaBanner` (« Un projet en tête ? ») ;
-  - `ProjectPager` : précédent/suivant, « suivant » en premier sur mobile.
-- **contact/** : `ContactLinks` (`ContactInfo.tsx`), une carte en verre à 3 lignes :
-  - email : lien `mailto:` + `CopyButton`, avec un `<wbr>` après le @ pour passer à la ligne sur les petits écrans au lieu d'être coupé ;
-  - GitHub et LinkedIn : la ligne entière est un lien externe.
-- **mdx/** :
-  - `ProjectHero` : en-tête de l'étude de cas, généré depuis le frontmatter ;
-  - `Toc` (sommaire sticky ≥ xl) et `TocDisclosure` (repliable < xl) ;
-  - `CodeBlock`/`CodeFrame`/`CopyButton` ;
-  - `MdxBlocks` : `Callout`, `Figure`, `Stats`, `TechStack`, `Steps`/`Step`, `Quote`, `LinkCard`, `Accordion`/`AccordionItem`.
-- **Hooks** (`src/lib/`) :
-  - `useSlidingPill` : mesure l'élément actif pour la pastille ;
-  - `useHideOnScroll`.
-- **Utils** (`src/lib/utils.ts`) : `cn`, `gutter`, `pad2`, `isInternalRoute`, `isExternal`.
+- **balade/** : `Balade` (l'accueil : arrêts, panneaux, barre du bas, plan en `popover` natif), `Scene` (un lieu animé derrière un titre, **une seule par page**).
+- **layout/** : `SiteHeader` (barre du haut ; sur l'accueil, « Projets » ouvre le plan et « Contact » va au dernier arrêt), `SiteFooter`, `PageTransition`.
+- **projects/** : `ProjectsExplorer` (filtre + grille), `ProjectCard`, `ProjectPager`.
+- **contact/** : `ContactMenu` (menu façon jeu : email, copier l'adresse, GitHub, LinkedIn), partagé par l'accueil et `/contact`.
+- **mdx/** : `ProjectHero` (en-tête d'une fiche, depuis le frontmatter), `Toc`, `ChatLecteur` (le chat qui avance en bas de l'écran avec la lecture), `CodeBlock`/`CodeFrame`/`CopyButton`, et `MdxBlocks` : `Callout`, `Figure`, `Stats`, `TechStack`, `Steps`/`Step`, `Quote`, `LinkCard`, `Accordion`/`AccordionItem`.
+- **ui/** : `Logo`, `Picto`, `ImageTramee` (image en quatre verts qui passe en couleur à l'écran ou au survol), `Zoomable` (image entière dans un `<dialog>`).
+- **Utils** (`src/lib/`) : `utils.ts` (`cn`, `gutter`, `isExternal`), `trame.ts` (tramage de Bayer).
 
 ## Conventions UI
-- Colonne de page : `gutter` (gouttières 20 → 32 → 48 → 64 → 120px + `max-w-[1440px]`, donc un contenu ≤ 1200px). Paliers Tailwind standards ; `xl` = maquette desktop.
-- Variante maison `short:` (hauteur ≤ 500px) : téléphone en paysage.
-- Survols des utilitaires `btn-*` sous `@media (hover: hover)`. Chaque bouton a un retour d'appui (`:active` → léger scale). Cibles tactiles ≥ 44px via `pointer-coarse:`.
-- Pastilles glissantes (nav, filtre desktop) : tant qu'elles ne sont pas mesurées (ou sans JS), l'élément actif se colore lui-même.
-- Nav : même pill à toutes les tailles, masquée sur `/`, se cache au scroll vers le bas sous `lg`.
-- Projets :
-  - grille unique chronologique, cartes phares sur 2 colonnes (`grid-flow-row-dense`) ;
-  - hauteur des cartes : dès `md`, le résumé est coupé à 2 lignes (`md:line-clamp-2`) pour que toutes les rangées fassent la même hauteur (252px avec une carte phare). Le contenu d'une carte remplit toute sa hauteur (`flex-1`), donc le pied (tags, année) reste en bas. Sur mobile, le résumé est entier ;
-  - filtre : `FilterMenu` sur mobile, `Segmented` dès `md` ;
-  - changement de filtre : sortie puis entrée en cascade (CSS `.project-grid[data-phase]`), pas de view transition.
-- Contact : en-tête identique à celui de Projets (même padding haut, même taille de titre, aligné à gauche), suivi du paragraphe. La carte des contacts (600px max), centrée en largeur, suit le titre avec le même écart que le filtre sur Projets (`pt-8 sm:pt-12`). Elle n'est pas centrée verticalement : Mathys la veut collée au titre. Mathys a refusé une version avec l'email en très grand.
-- Titre d'une fiche (`ProjectHero`) : dès `lg`, il occupe toute la largeur sur **une seule ligne** (`whitespace-nowrap`). Sa taille se réduit selon le nombre de caractères (`--chars`, unités `cqi`) pour ne jamais déborder.
-- Prose des fiches (`.prose-glass`) : paragraphes et puces justifiés, **sans** césure (Mathys ne veut pas de mots coupés par un tiret).
-- Animation d'entrée : attribut `data-reveal` (+ `--d` pour le délai). Elle ne joue qu'au premier chargement : `RevealGate` pose `html[data-ready]`.
+- Colonne de page : `gutter` (gouttières 20 → 32 → 48 → 64 → 120px + `max-w-[1440px]`). Paliers Tailwind standards.
+- Cibles tactiles ≥ 44px. Survols sous `@media (hover: hover)`.
+- Balade : flèches, clavier, molette (un cran = un arrêt), glissement au doigt, points de la barre et plan. L'adresse suit l'arrêt (`/#mrveto`), et « Retour » d'une fiche ramène au bon lieu.
+- Titre d'une fiche (`ProjectHero`) : dès `lg`, sur **une seule ligne**. Sa taille baisse selon le nombre de caractères (`--chars`, unités `cqi`).
+- Prose des fiches : **sans** césure (Mathys ne veut pas de mots coupés par un tiret).
 
 ## Pièges déjà rencontrés (ne pas les réintroduire)
-- **`view-transition-name` permanent = plus de flou** : il fait de l'élément un « backdrop root » et casse le `backdrop-filter`.
-  - D'où `<ViewTransition name="site-header">`, dont le nom n'est appliqué que pendant la navigation, et un fond **sans** nom.
-  - La racine de la view transition est affichée en direct (`::view-transition-old(root) { display: none }`).
-- `.glass` impose `position: relative` : ne pas le combiner avec `sticky`/`fixed` sur le même élément. Mettre le positionnement sur un parent.
-- Scanner Tailwind : la classe arbitraire `@max-[320px]:` n'a pas été générée. Préférer les tailles nommées (`@max-xs:`) ou un `@custom-variant`. En cas de doute, vérifier la présence de la classe dans le CSS servi.
-- Les règles CSS globales hors `@layer` écrasent les utilitaires Tailwind (ex. `scrollbar-width`) : mettre les styles globaux dans `@layer base`.
+- **Ne jamais importer `balade/moteur/*` de façon statique dans un composant** : les modules créent des canvas dès l'import et feraient échouer le rendu serveur. Toujours `import("./moteur/moteur")` dans un `useEffect`.
+- Le moteur garde un seul état partagé : deux scènes montées en même temps se marcheraient dessus. Toujours appeler la fonction de nettoyage au démontage.
+- La police DotGothic16 est en local (`src/app/fonts/`, latin seulement) : la version de `next/font/google` ajoute des milliers de caractères japonais.
+- `prefers-reduced-motion` et l'absence de JavaScript (`@media (scripting: none)`) doivent laisser tout le contenu lisible.
+- Scanner Tailwind : la classe arbitraire `@max-[320px]:` n'a pas été générée. Préférer les tailles nommées (`@max-xs:`) ou un `@custom-variant`.
+- Les règles CSS globales hors `@layer` écrasent les utilitaires Tailwind : mettre les styles globaux dans `@layer base`.
 - Plugins MDX dans `next.config.ts` : en chaînes de caractères avec des options sérialisables (exigence Turbopack). Le thème Shiki est lu en JSON via `fs`.
-- L'intro de l'accueil translate le footer sous le pli. Le conteneur est donc en `overflow-clip` pour ne pas rendre la page scrollable, et `ScrollThumb` se recalcule aussi sur `animationend`/`transitionend`.
+- En local, `/_vercel/insights/script.js` renvoie une 404 : c'est normal, le script n'existe que sur Vercel.
 - MDX : échapper `<` et `{` dans le texte. Pas d'`import` dans les fiches (les composants sont globaux).
 - Favicon dans Google : un `icon.svg` seul ne suffit pas, Google affichait le globe par défaut. Garder `favicon.ico` et un PNG carré multiple de 48px (`icon1.png`). Pour voir ce que Google a en cache : `https://www.google.com/s2/favicons?domain=mnourry.dev&sz=64`.
 - Images d'un projet : dans `public/projets/<slug>/`, jamais à côté du `.mdx` dans `content/projets/<slug>/`. Next ne sert que `public/`, donc une image rangée dans `content/` donne une 404 et un cadre vide, sans erreur au build.

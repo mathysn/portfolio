@@ -1,32 +1,19 @@
 "use client";
 
-import { Check } from "lucide-react";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
-import { Button } from "@/components/ui/Button";
 
-type CopyButtonProps = {
-  /** Text to copy. Without it, copies the code of the enclosing code frame. */
-  text?: string;
-  size?: "sm" | "xs";
-  className?: string;
-};
-
-export function CopyButton({ text, size = "sm", className }: CopyButtonProps) {
+/** Copie le code du bloc qui l'entoure. */
+export function CopyButton() {
   const [copied, setCopied] = useState(false);
   const timer = useRef<number | undefined>(undefined);
 
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
   async function copy(event: MouseEvent<HTMLButtonElement>) {
-    // Empty code lines are rendered as a single space — strip trailing whitespace per line.
-    const value =
-      text ??
-      (event.currentTarget.closest("[data-code-frame]")?.querySelector("pre code")?.textContent ?? "").replace(
-        /[ \t]+$/gm,
-        "",
-      );
+    // Empty code lines are rendered as a single space: strip trailing whitespace per line.
+    const code = event.currentTarget.closest("[data-code-frame]")?.querySelector("pre code")?.textContent ?? "";
     try {
-      await navigator.clipboard.writeText(value);
+      await navigator.clipboard.writeText(code.replace(/[ \t]+$/gm, ""));
     } catch {
       return;
     }
@@ -36,16 +23,12 @@ export function CopyButton({ text, size = "sm", className }: CopyButtonProps) {
   }
 
   return (
-    <Button variant="soft" size={size} onClick={copy} className={className}>
-      <span aria-live="polite" className="inline-flex items-center gap-1.5">
-        {copied ? (
-          <>
-            Copié <Check size={size === "xs" ? 12 : 13} aria-hidden="true" />
-          </>
-        ) : (
-          "Copier"
-        )}
-      </span>
-    </Button>
+    <button
+      type="button"
+      onClick={copy}
+      className="min-h-11 flex-none px-4 font-bouton text-[26px] leading-none hover:bg-relief"
+    >
+      <span aria-live="polite">{copied ? "Copié" : "Copier"}</span>
+    </button>
   );
 }

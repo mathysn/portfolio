@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
-import type { CSSProperties } from "react";
-import { ContactLinks } from "@/components/contact/ContactInfo";
-import { SiteFooter } from "@/components/layout/Footers";
+import { Scene } from "@/components/balade/Scene";
+import { ContactMenu } from "@/components/contact/ContactMenu";
 import { PageTransition } from "@/components/layout/PageTransition";
-import { Eyebrow } from "@/components/ui/Badges";
+import { lieuNomme } from "@/lib/lieux";
 import { pageMetadata } from "@/lib/seo";
 import { cn, gutter } from "@/lib/utils";
 
@@ -13,42 +12,21 @@ export const metadata: Metadata = pageMetadata({
   path: "/contact",
 });
 
-const delay = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
-
-/** Header like the projects page (top left), then the contact card centred horizontally just below it. */
+/** Le dernier arrêt de la balade, en page à part entière. */
 export default function ContactPage() {
   return (
     <PageTransition>
-      <div className="flex min-h-dvh flex-col">
-        <main id="contenu" className="flex flex-1 flex-col pt-[112px] md:pt-[168px] short:pt-20">
-          <header className={cn(gutter, "flex flex-col gap-5")}>
-            <Eyebrow>
-              <span data-reveal="" className="inline-block" style={delay(80)}>
-                Contact
-              </span>
-            </Eyebrow>
-            <h1
-              data-reveal=""
-              style={delay(140)}
-              className="font-display text-[clamp(44px,11vw,108px)] leading-[0.95] tracking-[-0.02em] text-fg-strong md:text-[clamp(56px,7.5vw,108px)]"
-            >
-              Travaillons <em className="pr-[.06em] text-accent-light">ensemble.</em>
-            </h1>
-            <p
-              data-reveal=""
-              style={delay(220)}
-              className="max-w-[440px] text-base leading-[1.6] text-pretty text-muted sm:text-[17px]"
-            >
-              Une mission freelance, un poste ou simplement une question : écrivez-moi, je réponds sous 48 h.
+      <Scene lieu={lieuNomme("confluence")} className="min-h-dvh pt-14">
+        <main id="contenu" className={cn(gutter, "pt-8 pb-[300px] md:pt-12")}>
+          <h1 className="font-titre text-[61.5px] leading-[0.86] sm:text-[82px] lg:text-[123px]">Travaillons ensemble</h1>
+          <div data-panneau="" className="cadre mt-8 ml-1 max-w-[500px] bg-fond p-5 md:mt-10 md:p-6">
+            <p className="mb-3 md:text-xl md:leading-[1.6]">
+              Une mission freelance, un poste ou simplement une question : écrivez-moi, je réponds sous 48&nbsp;h.
             </p>
-          </header>
-
-          <div className={cn(gutter, "flex justify-center pt-8 pb-16 sm:pt-12")}>
-            <ContactLinks delay={300} className="w-full max-w-[600px]" />
+            <ContactMenu />
           </div>
         </main>
-        <SiteFooter className="pt-0" />
-      </div>
+      </Scene>
     </PageTransition>
   );
 }

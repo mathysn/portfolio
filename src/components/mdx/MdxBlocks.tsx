@@ -1,30 +1,15 @@
-import { ArrowUpRight, Check, Info, Link2, Minus, Plus, Star, TriangleAlert } from "lucide-react";
 import type { ReactNode } from "react";
-import { MetaLabel, TagList } from "@/components/ui/Badges";
-import { GithubIcon } from "@/components/ui/BrandIcons";
-import { Collapsible } from "@/components/ui/Collapsible";
-import { Cover } from "@/components/ui/Cover";
+import { ImageTramee } from "@/components/ui/ImageTramee";
+import { Picto, type NomPicto } from "@/components/ui/Picto";
 import { Zoomable } from "@/components/ui/Zoomable";
 import { cn } from "@/lib/utils";
 
 /* ── Callout ─────────────────────────────────────────────── */
 
-const calloutStyles = {
-  info: {
-    box: "border-white/10 bg-white/4",
-    icon: "bg-white/10 text-fg",
-    Icon: Info,
-  },
-  success: {
-    box: "border-accent/25 bg-accent/7",
-    icon: "bg-accent text-on-accent",
-    Icon: Check,
-  },
-  warning: {
-    box: "border-warning/25 bg-warning/7",
-    icon: "bg-warning text-[#1a1303]",
-    Icon: TriangleAlert,
-  },
+const calloutPictos: Record<"info" | "success" | "warning", NomPicto> = {
+  info: "info",
+  success: "coche",
+  warning: "alerte",
 };
 
 export function Callout({
@@ -32,24 +17,18 @@ export function Callout({
   title,
   children,
 }: {
-  type?: keyof typeof calloutStyles;
+  type?: keyof typeof calloutPictos;
   title?: string;
   children: ReactNode;
 }) {
-  const { box, icon, Icon } = calloutStyles[type];
   return (
-    <aside
-      className={cn(
-        "my-2 flex gap-3.5 rounded-2xl border px-4 py-4 shadow-[inset_0_1px_0_rgb(255_255_255/.06)] sm:px-5 sm:py-[18px]",
-        box,
-      )}
-    >
-      <span aria-hidden="true" className={cn("grid size-[26px] flex-none place-items-center rounded-full", icon)}>
-        <Icon size={14} strokeWidth={2.25} />
+    <aside className="cadre mx-1 my-4 flex">
+      <span aria-hidden="true" className="grid w-12 flex-none place-items-center bg-encre text-fond">
+        <Picto nom={calloutPictos[type]} taille={24} />
       </span>
-      <div className="min-w-0">
-        {title && <p className="text-[15px] font-medium text-fg">{title}</p>}
-        <div className={cn("text-sm leading-[1.6] text-muted [&_p+p]:mt-2", title && "mt-1")}>{children}</div>
+      <div className="min-w-0 px-5 py-4">
+        {title && <p className="font-bouton text-[28px] leading-none">{title}</p>}
+        <div className={cn("[&_p+p]:mt-2", title && "mt-2")}>{children}</div>
       </div>
     </aside>
   );
@@ -66,28 +45,22 @@ export function Figure({
   src?: string;
   alt?: string;
   caption?: string;
-  /** Placeholder caption shown while there is no image. */
+  /** Texte affiché tant qu'il n'y a pas d'image. */
   label?: string;
 }) {
-  const cover = (
-    <Cover
-      src={src}
-      alt={alt ?? caption ?? ""}
-      label={label ?? "capture"}
-      sizes="(min-width: 1280px) 720px, 100vw"
-      className="aspect-[16/10]"
-    />
-  );
+  const description = alt ?? caption ?? "";
   return (
-    <figure className="my-2 flex flex-col gap-3">
+    <figure className="mx-1 my-4 flex flex-col gap-4">
       {src ? (
-        <Zoomable src={src} alt={alt ?? caption ?? ""} caption={caption}>
-          {cover}
+        <Zoomable src={src} alt={description} caption={caption}>
+          <ImageTramee src={src} alt={description} sizes="(min-width: 1280px) 720px, 100vw" />
         </Zoomable>
       ) : (
-        cover
+        <div className="cadre grid aspect-[16/10] place-items-center bg-[repeating-linear-gradient(135deg,var(--relief)_0_4px,transparent_4px_16px)]">
+          <span className="bg-fond px-3 py-1">{label ?? "capture"}</span>
+        </div>
       )}
-      {caption && <figcaption className="font-mono text-[13px] text-faint">{caption}</figcaption>}
+      {caption && <figcaption className="text-base leading-[1.5]">{caption}</figcaption>}
     </figure>
   );
 }
@@ -96,17 +69,17 @@ export function Figure({
 
 export function Stats({ items }: { items: { value: string; label: string }[] }) {
   return (
-    <dl className="glass my-2 flex flex-col rounded-[20px]">
+    <dl className="mx-1 my-4 cadre">
       {items.map((item, i) => (
         <div
           key={item.label}
           className={cn(
-            "flex flex-row-reverse items-baseline justify-between gap-4 px-5 py-4 sm:px-6 sm:py-5",
-            i > 0 && "border-t border-white/6",
+            "flex flex-row-reverse items-center justify-end gap-5 px-5 py-4 sm:gap-7",
+            i > 0 && "border-t-4 border-encre",
           )}
         >
-          <dt className="text-right text-sm text-muted">{item.label}</dt>
-          <dd className="font-display text-[36px] leading-none text-accent-light sm:text-[44px]">{item.value}</dd>
+          <dt className="leading-[1.4]">{item.label}</dt>
+          <dd className="min-w-[3.2ch] flex-none font-chapeau text-[54px] leading-[40px]">{item.value}</dd>
         </div>
       ))}
     </dl>
@@ -117,35 +90,37 @@ export function Stats({ items }: { items: { value: string; label: string }[] }) 
 
 export function TechStack({ groups }: { groups: { label: string; items: string[] }[] }) {
   return (
-    <div className="my-2 flex flex-col gap-[18px]">
+    <dl className="my-4 grid gap-x-6 gap-y-4 sm:grid-cols-[auto_1fr]">
       {groups.map((group) => (
-        <div key={group.label} className="flex flex-col gap-2">
-          <MetaLabel>{group.label}</MetaLabel>
-          <TagList items={group.items} />
+        <div key={group.label} className="contents">
+          <dt className="font-bouton text-[28px] leading-none sm:pt-1">{group.label}</dt>
+          <dd className="max-sm:-mt-2">{group.items.join(", ")}</dd>
         </div>
       ))}
-    </div>
+    </dl>
   );
 }
 
 /* ── Steps ───────────────────────────────────────────────── */
 
+/** Des arrêts reliés par une ligne, comme le plan de la balade. */
 export function Steps({ children }: { children: ReactNode }) {
-  return <ol className="my-2 flex flex-col [counter-reset:step]">{children}</ol>;
+  return <ol className="my-4">{children}</ol>;
 }
 
-/** Numbered with a CSS counter; the last step is green and has no connector. */
 export function Step({ title, children }: { title: string; children?: ReactNode }) {
   return (
-    <li className="group/step flex [counter-increment:step]">
+    <li className="group/step relative pb-7 pl-11 last:pb-0">
       <span
         aria-hidden="true"
-        className="relative z-[1] grid size-9 flex-none place-items-center rounded-full border border-white/14 bg-[#0d1310] font-mono text-xs font-medium text-fg before:content-[counter(step,decimal-leading-zero)] group-last/step:border-[rgb(110_230_160/.6)] group-last/step:bg-linear-to-b group-last/step:from-accent-light group-last/step:to-[#3fc47a] group-last/step:text-on-accent"
+        className="absolute top-3 -bottom-3 left-[14px] w-1 bg-encre group-last/step:hidden"
       />
-      <div className="-ml-[18px] border-l border-white/12 pt-1.5 pb-[26px] pl-[34px] group-last/step:border-transparent">
-        <p className="text-[15px] font-medium text-fg">{title}</p>
-        {children && <div className="mt-1 text-sm leading-[1.6] text-muted">{children}</div>}
-      </div>
+      <span
+        aria-hidden="true"
+        className="cadre absolute top-1.5 left-2 size-4 bg-relief group-last/step:bg-encre"
+      />
+      <p className="font-bouton text-[28px] leading-none">{title}</p>
+      {children && <div className="mt-2">{children}</div>}
     </li>
   );
 }
@@ -154,22 +129,11 @@ export function Step({ title, children }: { title: string; children?: ReactNode 
 
 export function Quote({ author, role, children }: { author: string; role?: string; children: ReactNode }) {
   return (
-    <figure className="glass my-2 flex flex-col gap-5 rounded-3xl p-5 sm:p-7">
-      <span aria-hidden="true" className="h-7 font-display text-[72px] leading-[0.5] text-accent">
-        “
-      </span>
-      <blockquote className="font-display text-[22px] leading-[1.3] sm:text-[26px] text-fg italic [&_p]:font-[inherit] [&_p]:text-inherit">
-        {children}
-      </blockquote>
-      <figcaption className="flex items-center gap-3">
-        <span
-          aria-hidden="true"
-          className="size-10 rounded-full border border-white/12 bg-[repeating-linear-gradient(135deg,rgb(255_255_255/.06)_0_1px,transparent_1px_6px),rgb(255_255_255/.05)]"
-        />
-        <span>
-          <span className="block text-sm font-medium text-fg">{author}</span>
-          {role && <span className="block text-[13px] text-faint">{role}</span>}
-        </span>
+    <figure className="cadre mx-1 my-4 flex flex-col gap-5 p-6">
+      <blockquote className="font-chapeau text-[34px] leading-[1.05] [&_p]:font-[inherit]">{children}</blockquote>
+      <figcaption>
+        <span className="block font-bouton text-[28px] leading-none">{author}</span>
+        {role && <span className="mt-1 block text-base">{role}</span>}
       </figcaption>
     </figure>
   );
@@ -188,36 +152,19 @@ export function LinkCard({
   meta?: string;
   stars?: number;
 }) {
-  const isGithub = href.includes("github.com");
+  const details = [meta, stars != null && `${stars.toLocaleString("fr-FR")} étoiles`].filter(Boolean).join(" · ");
   return (
     <a
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      className="glass my-2 flex items-center gap-3.5 rounded-[18px] p-4 text-fg transition-transform duration-300 hover:-translate-y-0.5 active:scale-[.98] active:duration-100"
+      className="cadre mx-1 my-4 flex items-center gap-4 px-5 py-4 hover:bg-relief"
     >
-      <span className="grid size-10 flex-none place-items-center rounded-xl border border-white/10 bg-white/6">
-        {isGithub ? <GithubIcon size={18} /> : <Link2 size={18} aria-hidden="true" />}
-      </span>
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-[15px] font-medium text-fg">{title}</span>
-        {(meta || stars != null) && (
-          <span className="mt-[3px] flex items-center gap-1.5 font-mono text-xs text-faint">
-            {meta}
-            {meta && stars != null && " · "}
-            {stars != null && (
-              <>
-                <Star size={12} aria-hidden="true" />
-                <span>
-                  {stars.toLocaleString("fr-FR")}
-                  <span className="sr-only"> étoiles</span>
-                </span>
-              </>
-            )}
-          </span>
-        )}
+        <span className="block truncate font-bouton text-[28px] leading-none">{title}</span>
+        {details && <span className="mt-1.5 block text-base">{details}</span>}
       </span>
-      <ArrowUpRight size={16} aria-hidden="true" className="flex-none text-accent-light" />
+      <Picto nom="dehors" taille={24} className="flex-none" />
     </a>
   );
 }
@@ -225,34 +172,17 @@ export function LinkCard({
 /* ── Accordion ───────────────────────────────────────────── */
 
 export function Accordion({ children }: { children: ReactNode }) {
-  return <div className="glass my-2 flex flex-col rounded-[18px]">{children}</div>;
+  return <div className="cadre mx-1 my-4">{children}</div>;
 }
 
 export function AccordionItem({ title, open, children }: { title: string; open?: boolean; children: ReactNode }) {
   return (
-    <Collapsible
-      defaultOpen={open}
-      className="px-5 py-4 not-first:border-t not-first:border-white/6"
-      summaryClassName="text-[15px] font-medium text-fg"
-      contentClassName="pt-2.5 text-sm leading-[1.6] text-muted"
-      summary={
-        <>
-          {title}
-          {/* Plus turns into minus: crossfade + quarter turn. */}
-          <span aria-hidden="true" className="relative grid size-[18px] flex-none place-items-center text-accent">
-            <Plus
-              size={18}
-              className="absolute transition-[rotate,opacity] duration-300 ease-glass group-data-[state=open]:rotate-90 group-data-[state=open]:opacity-0"
-            />
-            <Minus
-              size={18}
-              className="absolute -rotate-90 opacity-0 transition-[rotate,opacity] duration-300 ease-glass group-data-[state=open]:rotate-0 group-data-[state=open]:opacity-100"
-            />
-          </span>
-        </>
-      }
-    >
-      {children}
-    </Collapsible>
+    <details open={open} className="group not-first:border-t-4 not-first:border-encre">
+      <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-5 py-3 font-bouton text-[28px] leading-none hover:bg-relief [&::-webkit-details-marker]:hidden">
+        {title.replace(/ ([?!:;])/g, "\u00a0$1")}
+        <Picto nom="plus" className="flex-none transition-[rotate] duration-200 ease-pas group-open:rotate-45" />
+      </summary>
+      <div className="px-5 pt-1 pb-5">{children}</div>
+    </details>
   );
 }

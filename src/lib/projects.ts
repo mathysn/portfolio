@@ -4,6 +4,7 @@ import GithubSlugger from "github-slugger";
 import matter from "gray-matter";
 import { cache } from "react";
 import { z } from "zod";
+import { lieuxDeProjet } from "./lieux";
 
 const PROJECTS_DIR = path.join(process.cwd(), "content", "projets");
 
@@ -24,10 +25,21 @@ const frontmatterSchema = z.object({
   period: z.string(),
   team: z.string().optional(),
   stack: z.array(z.string()).min(1),
-  metrics: z.array(z.object({ label: z.string(), value: z.string() })).default([]),
+  /** Le panneau du projet dans la balade de l'accueil. Tout est facultatif. */
+  balade: z
+    .object({
+      /** Lieu de Lyon (voir lib/lieux.ts). Sans lui, le projet prend le premier lieu libre. */
+      lieu: z.enum(lieuxDeProjet).optional(),
+      /** Deux lignes de présentation ; à défaut, `summary`. */
+      texte: z.string().optional(),
+      /** Mon rôle et la technique en une phrase. */
+      contexte: z.string().optional(),
+      chiffres: z.array(z.object({ valeur: z.string(), libelle: z.string() })).max(3).default([]),
+      /** Images qui défilent sur l'écran du lieu ; à défaut, `cover`. */
+      captures: z.array(z.string()).default([]),
+    })
+    .prefault({}),
   cover: z.string().optional(),
-  /** Image de la carte phare sur /projets ; à défaut, `cover`. */
-  thumbnail: z.string().optional(),
   demo: z.string().transform(withProtocol).optional(),
   demoLabel: z.string().default("Démo"),
   repo: z.string().transform(withProtocol).optional(),

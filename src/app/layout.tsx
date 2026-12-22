@@ -1,30 +1,18 @@
 import { Analytics } from "@vercel/analytics/next";
 import type { Metadata, Viewport } from "next";
-import { Geist_Mono, Instrument_Serif, Rubik } from "next/font/google";
-import { Background } from "@/components/layout/Background";
-import { Navbar } from "@/components/layout/Navbar";
-import { RevealGate } from "@/components/layout/RevealGate";
-import { ScrollThumb } from "@/components/layout/ScrollThumb";
+import { Jersey_10, Jersey_15, Jersey_25 } from "next/font/google";
+import localFont from "next/font/local";
+import { SiteHeader } from "@/components/layout/SiteHeader";
 import { pageMetadata } from "@/lib/seo";
 import { site } from "@/lib/site";
 import "./globals.css";
 
-const instrumentSerif = Instrument_Serif({
-  variable: "--font-instrument-serif",
-  subsets: ["latin"],
-  weight: "400",
-  style: ["normal", "italic"],
-});
-
-const rubik = Rubik({
-  variable: "--font-rubik",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+// Jersey 25 : titres. Jersey 15 : sous-titres et chiffres. Jersey 10 : boutons et menus.
+const jersey25 = Jersey_25({ variable: "--font-jersey-25", subsets: ["latin"], weight: "400" });
+const jersey15 = Jersey_15({ variable: "--font-jersey-15", subsets: ["latin"], weight: "400" });
+const jersey10 = Jersey_10({ variable: "--font-jersey-10", subsets: ["latin"], weight: "400" });
+// DotGothic16 : texte et code. En local, car la version Google embarque aussi des milliers de caractères japonais.
+const dotGothic = localFont({ variable: "--font-dotgothic", src: "./fonts/DotGothic16-latin.woff2", weight: "400" });
 
 // Share card defaults (pages override them with their own pageMetadata). No canonical here:
 // it would leak to pages that don't set one, like the 404.
@@ -47,27 +35,22 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#060907",
-  colorScheme: "dark",
-  // Draw under the iPhone notch / home indicator; safe areas are padded in CSS.
-  viewportFit: "cover",
+  themeColor: "#10271d",
+  colorScheme: "light",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="fr" data-scroll-behavior="smooth" className={`${instrumentSerif.variable} ${rubik.variable} ${geistMono.variable}`}>
+    <html lang="fr" data-scroll-behavior="smooth" className={`${jersey25.variable} ${jersey15.variable} ${jersey10.variable} ${dotGothic.variable}`}>
       <body>
         <a
           href="#contenu"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-full focus:bg-accent focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-on-accent"
+          className="btn sr-only focus:not-sr-only focus:fixed focus:top-16 focus:left-4 focus:z-50"
         >
           Aller au contenu
         </a>
-        <Background />
-        <Navbar />
+        <SiteHeader />
         {children}
-        <ScrollThumb />
-        <RevealGate />
         <Analytics />
       </body>
     </html>

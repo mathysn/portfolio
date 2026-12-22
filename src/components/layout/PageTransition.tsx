@@ -1,8 +1,8 @@
 import { ViewTransition, type ReactNode } from "react";
 
 /**
- * Crossfades page content on navigation (CSS: ::view-transition-*(.page-in/.page-out)).
- * Must wrap each page — layouts persist, so enter/exit never fire there.
+ * Fondu en quelques pas entre deux pages (CSS : ::view-transition-*(.page-in/.page-out)).
+ * À mettre autour de chaque page : les layouts persistent, enter et exit n'y jouent jamais.
  */
 export function PageTransition({ children }: { children: ReactNode }) {
   return (
