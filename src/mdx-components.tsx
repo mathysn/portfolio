@@ -18,19 +18,16 @@ import { isExternal } from "@/lib/utils";
 
 type DataProps = Record<string, unknown> & { children?: ReactNode };
 
-const linkClass =
-  "text-accent-light underline decoration-accent-light/40 underline-offset-4 transition-colors hover:text-accent-pale hover:decoration-accent-pale";
-
 const components = {
   a: ({ href = "", children, ...props }: ComponentPropsWithoutRef<"a">) =>
     href.startsWith("/") ? (
-      <Link href={href} className={linkClass} {...props}>
+      <Link href={href} className="lien" {...props}>
         {children}
       </Link>
     ) : (
       <a
         href={href}
-        className={linkClass}
+        className="lien"
         {...(isExternal(href) ? { target: "_blank", rel: "noopener noreferrer" } : {})}
         {...props}
       >
@@ -43,22 +40,14 @@ const components = {
     "data-language" in props ? (
       <code {...props} />
     ) : (
-      <code
-        className="rounded-md border border-white/8 bg-white/7 px-[7px] py-0.5 font-mono text-[.88em] text-accent-pale"
-        {...props}
-      />
+      <code className="px-1.5 shadow-[inset_0_0_0_2px_var(--relief)] [box-decoration-break:clone]" {...props} />
     ),
 
   blockquote: ({ children }: ComponentPropsWithoutRef<"blockquote">) => (
-    <blockquote className="mt-3.5 flex gap-4 font-display text-[clamp(22px,5.5vw,30px)] leading-[1.3] text-fg-soft italic">
-      <span aria-hidden="true" className="font-display text-[64px] leading-[0.8] text-accent not-italic">
-        “
-      </span>
-      <div>{children}</div>
-    </blockquote>
+    <blockquote className="my-4 border-l-8 border-doux pl-5 font-chapeau text-[34px] leading-[1.05]">{children}</blockquote>
   ),
 
-  // ```fences → rehype-pretty-code <figure> → glass CodeFrame with title + copy.
+  // ```fences → rehype-pretty-code <figure> → CodeFrame with title + copy.
   figure: ({ children, ...props }: DataProps) => {
     if (!("data-rehype-pretty-code-figure" in props)) return <figure {...props}>{children}</figure>;
     const nodes = Children.toArray(children) as ReactElement<DataProps>[];

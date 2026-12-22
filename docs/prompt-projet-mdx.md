@@ -8,7 +8,7 @@ Copie tout le bloc ci-dessous dans une session Claude Code ouverte **dans le pro
 Rédige la fiche MDX de CE projet pour mon portfolio (site Next.js + MDX). Lis le projet avant d'écrire.
 
 PARAMÈTRES
-- TAILLE : phare          ← « phare » (grande carte avec photo + étude de cas complète) ou « petit » (petite carte + fiche courte)
+- TAILLE : phare          ← « phare » (étude de cas complète) ou « petit » (fiche courte)
 - DESTINATION : ./        ← dossier où écrire le fichier (ex. ../portfolio/content/projets/). Par défaut : racine de ce projet.
 
 1. COLLECTE (avant d'écrire)
@@ -22,33 +22,39 @@ Frontmatter YAML (validé par zod au build, un champ invalide casse le site) :
 ---
 title: Nom du projet                      # court, 1–3 mots
 summary: "Une ou deux phrases : ce que fait le projet et pour qui."   # entre guillemets si la phrase contient « : »
-category: Web                             # libellé du badge, ≤ 24 caractères (voir règles)
+category: Web                             # domaine du projet, ≤ 24 caractères
 kind: [web]                               # 1+ valeurs parmi : web | api | mobile | oss (filtres de la page Projets)
 featured: true                            # true si TAILLE=phare, false si TAILLE=petit
 year: 2026                                # entier, année de fin (ou année en cours si actif)
 role: Développeur full-stack              # mon rôle
 period: "2025 - 2026"                     # toujours entre guillemets ; une seule année → "2024"
 team: 2 devs · 1 designer                 # optionnel (affiché dans l'en-tête de l'étude de cas)
-stack: [Next.js, PostgreSQL, Docker]      # par ordre d'importance : la carte montre les 2 premiers, l'en-tête les 3 premiers
-cover: /projets/<slug>/cover.avif          # optionnel ; absent → placeholder rayé
-thumbnail: /projets/<slug>/thumbnail.avif  # optionnel, projets phares : image de la carte ; absent → cover
+stack: [Next.js, PostgreSQL, Docker]      # par ordre d'importance : la carte et l'en-tête montrent les 3 premiers
+cover: /projets/<slug>/cover.avif          # optionnel, image en haut de l'étude de cas
 demo: https://exemple.app                 # optionnel (le https:// peut être omis)
 demoLabel: Docs                           # optionnel, défaut « Démo » (ex. « Docs » pour une lib)
 repo: github.com/moi/projet               # optionnel
+balade:                                   # le panneau du projet sur l'accueil
+  texte: "Ce que fait le projet, en deux lignes."          # ≤ 150 caractères
+  contexte: "Projet solo, avec Go et PostgreSQL."          # mon rôle et la technique, une phrase
+  chiffres:                               # 3 au plus, réels et vérifiables ; sinon retire la clé
+    - { valeur: "19", libelle: structures détectables }
+  captures:                               # 1 à 3 images 16:10 qui défilent ; la première sert aussi de carte
+    - /projets/<slug>/ecran.avif
 ---
 
 Règles du frontmatter :
-- summary : TAILLE=phare → 120 à 180 caractères ; TAILLE=petit → 60 à 110 caractères. Pas de jargon inutile, pas de point d'exclamation. Sur ordinateur, la carte coupe le résumé après 2 lignes (environ 80 caractères) : l'essentiel doit tenir au début. Le résumé entier s'affiche sur la page du projet.
-- category : pour un petit projet, préfère un de ces mots qui affichent une icône : CLI, API, Web, Extension, Data, DevOps. Pour un projet phare, format « Domaine · Sous-domaine » (ex. « SaaS · Logistique », « Mobile · Temps réel »).
+- summary : TAILLE=phare → 120 à 180 caractères ; TAILLE=petit → 60 à 110 caractères. Pas de jargon inutile, pas de point d'exclamation.
+- category : format « Domaine · Sous-domaine » pour un projet phare (ex. « SaaS · Logistique »), un seul mot pour un petit (CLI, API, Web, Extension, Data, DevOps).
 - kind : `oss` si le code est public et réutilisable par d'autres ; plusieurs valeurs possibles.
-- `metrics` existe dans le schéma mais n'est plus affiché : ne le remplis pas, mets les chiffres clés dans <Stats> dans le corps.
+- balade.chiffres : libellés courts (3 mots au plus). N'ajoute pas de clé `lieu` : le projet prend le premier lieu de Lyon libre, et je choisirai moi-même si je veux un lieu précis (clés dans `src/lib/lieux.ts` du portfolio).
 - Un marqueur [À COMPLÉTER …] dans le YAML doit être entre guillemets ; pour `year` (entier), mets ta meilleure estimation tirée de git et signale-le dans la checklist.
 - Si `demo` ou `repo` sont introuvables, omets la ligne et mentionne-le dans la checklist.
 
 3. CORPS MDX
 Composants disponibles SANS import (n'écris aucun `import`) :
 - <Callout type="info|success|warning" title="Titre">Texte court.</Callout>
-- <Figure src="/projets/<slug>/vue.avif" alt="Description" caption="Fig. 1 - Légende" label="capture - vue.avif" />   (sans src → placeholder qui affiche `label`)
+- <Figure src="/projets/<slug>/vue.avif" alt="Description" caption="Fig. 1 - Légende" label="capture - vue.avif" />   (sans src → cadre rayé qui affiche `label`)
 - <Stats items={[{ value: "-38 %", label: "temps de traitement" }, { value: "4 200", label: "utilisateurs actifs" }]} />
 - <TechStack groups={[{ label: "Front", items: ["Next.js", "Tailwind"] }, { label: "Back", items: ["NestJS"] }]} />
 - <Steps><Step title="Découverte">Une phrase.</Step><Step title="Lancement">Une phrase.</Step></Steps>
@@ -81,10 +87,10 @@ Ton : français, première personne, phrases courtes et concrètes, orienté dé
 4. IMAGES
 Les images vont dans le portfolio sous `public/projets/<slug>/` et sont référencées en `/projets/<slug>/fichier.avif`. Toutes les images sont en AVIF (qualité ~65, sous-échantillonnage 4:4:4 pour garder le texte des captures net) : convertis les captures PNG ou JPG avant de les copier.
 - cover (utile même pour un petit projet : affichée en haut de l'étude de cas) : 2400×1200, affichée entière sur grand écran, recadrée en 16:10 sur mobile (garde de la marge sur les côtés).
-- thumbnail (projet phare seulement, optionnel) : image de la carte sur la page Projets, 1600×1000, par exemple le logo centré sur un fond uni. Le sujet doit tenir dans les 60 % centraux de la hauteur, car la carte recadre entre 16:10 et 21:9 selon l'écran. Sans thumbnail, la carte recadre la cover.
+- balade.captures : 1600×1000. Elles s'affichent d'abord en quatre verts et en gros pixels : choisis des écrans simples, contrastés, sans petit texte important.
 - Figures : 1600×1000 (16:10).
 Si le repo contient déjà des captures exploitables, utilise-les (indique le chemin source à copier). Sinon, mets `label="capture - <nom>.avif"` sans `src`, et décris dans la checklist ce qu'il faut capturer : écran ou route, état de l'interface (données de démo, modale ouverte…), taille.
-Propose 1 cover + 1 thumbnail + 2 à 4 figures pour un projet phare, 1 cover + 0 à 1 figure pour un petit projet.
+Propose 1 cover + 2 à 4 figures pour un projet phare, 1 cover + 0 à 1 figure pour un petit projet. Les captures de la balade peuvent être les mêmes images que les figures.
 Utilise les outils que tu possèdes pour faire des captures toi même de ce que tu veux montrer (quand c'est possible)
 
 5. FIN DE TÂCHE

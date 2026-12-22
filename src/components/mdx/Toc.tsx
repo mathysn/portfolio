@@ -1,9 +1,7 @@
 "use client";
 
-import { ChevronDown } from "lucide-react";
-import { useEffect, useState } from "react";
-import { MetaLabel } from "@/components/ui/Badges";
-import { Collapsible } from "@/components/ui/Collapsible";
+import { useEffect, useState, type MouseEvent } from "react";
+import { Picto } from "@/components/ui/Picto";
 import type { Heading } from "@/lib/projects";
 import { cn } from "@/lib/utils";
 
@@ -39,77 +37,54 @@ function useActiveHeading(headings: Heading[]) {
   return activeId;
 }
 
-/** Heading links; the active one gets a green dot, ### entries are indented. */
-function TocLinks({
-  headings,
-  activeId,
-  onNavigate,
-}: {
-  headings: Heading[];
-  activeId: string | undefined;
-  onNavigate?: () => void;
-}) {
-  return headings.map((heading) => {
-    const active = heading.id === activeId;
-    return (
-      <a
-        key={heading.id}
-        href={`#${heading.id}`}
-        onClick={onNavigate}
-        aria-current={active ? "location" : undefined}
-        className={cn(
-          "flex items-center gap-2.5 rounded-[10px] py-[9px] pr-3 text-sm transition-[color,scale] duration-200 active:scale-[.98] active:duration-75 pointer-coarse:py-3",
-          active
-            ? "bg-white/7 font-medium text-fg shadow-[inset_0_1px_0_rgb(255_255_255/.08)]"
-            : "text-muted hover:text-fg",
-          heading.level === 3 ? (active ? "pl-5" : "pl-9") : active ? "pl-3" : "pl-7",
-        )}
-      >
-        {active && <span aria-hidden="true" className="size-1.5 flex-none rounded-full bg-accent" />}
-        {heading.text}
-      </a>
-    );
-  });
+function TocLinks({ headings, activeId }: { headings: Heading[]; activeId: string | undefined }) {
+  return headings.map((heading) => (
+    <a
+      key={heading.id}
+      href={`#${heading.id}`}
+      aria-current={heading.id === activeId ? "location" : undefined}
+      className={cn(
+        "fleche flex items-center py-1.5 text-base leading-[1.35] hover:underline hover:decoration-2 hover:underline-offset-4 pointer-coarse:py-3",
+        heading.level === 3 && "pl-4",
+      )}
+    >
+      {heading.text}
+    </a>
+  ));
 }
 
-/** Sticky table of contents (desktop, xl and up). */
+/** Sommaire qui suit la lecture (xl et plus). */
 export function Toc({ headings }: { headings: Heading[] }) {
   const activeId = useActiveHeading(headings);
   if (headings.length === 0) return null;
 
   return (
-    <nav aria-label="Sur cette page" className="glass flex flex-col gap-0.5 rounded-[20px] p-4">
-      <MetaLabel className="mb-2.5 ml-3">Sur cette page</MetaLabel>
+    <nav aria-label="Sur cette page" className="border-t-4 border-encre pt-4">
+      <p className="mb-2 font-bouton text-[28px] leading-none">Sur cette page</p>
       <TocLinks headings={headings} activeId={activeId} />
     </nav>
   );
 }
 
-/** Collapsible table of contents shown above the article below `xl`; folds away before jumping. */
+/** Le même, replié au-dessus de l'article sous `xl`. Il se referme quand on choisit un titre. */
 export function TocDisclosure({ headings, className }: { headings: Heading[]; className?: string }) {
   const activeId = useActiveHeading(headings);
   if (headings.length === 0) return null;
 
+  // Replié d'abord : le titre visé est mesuré à sa place définitive.
+  const closeOnLink = (event: MouseEvent<HTMLElement>) => {
+    if ((event.target as HTMLElement).closest("a")) event.currentTarget.closest("details")?.removeAttribute("open");
+  };
+
   return (
-    <Collapsible
-      closeOnLinkClick
-      className={cn("glass rounded-[20px]", className)}
-      summaryClassName="px-5 py-4 pointer-coarse:py-[18px]"
-      contentClassName="px-2 pb-3"
-      summary={
-        <>
-          <MetaLabel>Sur cette page</MetaLabel>
-          <ChevronDown
-            size={16}
-            aria-hidden="true"
-            className="text-accent transition-transform duration-300 ease-glass group-data-[state=open]:rotate-180"
-          />
-        </>
-      }
-    >
-      <nav aria-label="Sur cette page" className="flex flex-col gap-0.5">
+    <details className={cn("cadre group", className)}>
+      <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 px-5 font-bouton text-[28px] leading-none hover:bg-relief [&::-webkit-details-marker]:hidden">
+        Sur cette page
+        <Picto nom="plus" className="transition-[rotate] duration-200 ease-pas group-open:rotate-45" />
+      </summary>
+      <nav aria-label="Sur cette page" onClick={closeOnLink} className="px-5 pb-4">
         <TocLinks headings={headings} activeId={activeId} />
       </nav>
-    </Collapsible>
+    </details>
   );
 }

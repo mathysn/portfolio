@@ -1,13 +1,11 @@
 import type { Metadata } from "next";
-import type { CSSProperties } from "react";
-import { SiteFooter } from "@/components/layout/Footers";
 import { PageTransition } from "@/components/layout/PageTransition";
-import { CtaBanner } from "@/components/projects/CtaBanner";
+import { SiteFooter } from "@/components/layout/SiteFooter";
 import { ProjectsExplorer } from "@/components/projects/ProjectsExplorer";
-import { Eyebrow } from "@/components/ui/Badges";
+import { lieuDuProjet } from "@/lib/lieux";
 import { getAllProjects } from "@/lib/projects";
 import { pageMetadata } from "@/lib/seo";
-import { cn, gutter, pad2 } from "@/lib/utils";
+import { cn, gutter } from "@/lib/utils";
 
 export const metadata: Metadata = pageMetadata({
   title: "Projets",
@@ -15,36 +13,36 @@ export const metadata: Metadata = pageMetadata({
   path: "/projets",
 });
 
-const delay = (ms: number) => ({ "--d": `${ms}ms` }) as CSSProperties;
-
 export default function ProjectsPage() {
-  const projects = getAllProjects();
+  const all = getAllProjects();
+  // Seulement ce que les cartes affichent : le reste n'a pas à partir dans le navigateur.
+  const projects = all.map(({ slug, title, summary, category, kind, year, stack, cover, balade }) => {
+    const lieu = lieuDuProjet(all, slug);
+    return {
+      slug,
+      title,
+      summary,
+      category,
+      kind,
+      year,
+      stack,
+      image: balade.captures[0] ?? cover,
+      lieu: lieu.dansLaBalade ? lieu.nom : undefined,
+    };
+  });
 
   return (
     <PageTransition>
-      <main id="contenu" className="flex flex-col pt-[112px] md:pt-[168px] short:pt-20">
-        <header className={cn(gutter, "flex flex-col gap-5")}>
-          <Eyebrow>
-            <span data-reveal="" className="inline-block" style={delay(80)}>
-              Projets — {pad2(projects.length)}
-            </span>
-          </Eyebrow>
-          <h1
-            data-reveal=""
-            style={delay(140)}
-            className="font-display text-[clamp(44px,11vw,108px)] md:text-[clamp(56px,7.5vw,108px)] leading-[0.95] tracking-[-0.02em] text-fg-strong"
-          >
-            Projets <em className="pr-[.06em] text-accent-light">récents</em>
-          </h1>
-        </header>
-
-        <ProjectsExplorer projects={projects} />
-
-        <div data-reveal="" style={delay(900)} className={cn(gutter, "pt-16 md:pt-24")}>
-          <CtaBanner />
-        </div>
-      </main>
-      <SiteFooter />
+      <div className="flex min-h-dvh flex-col">
+        <main id="contenu" className={cn(gutter, "flex-1 pt-[92px] pb-16 md:pt-[120px] md:pb-24")}>
+          <h1 className="font-titre text-[82px] leading-[0.86] md:text-[123px]">Projets</h1>
+          <p className="mt-4 mb-6 max-w-[34em]">
+            Du plus récent au plus ancien. Chacun a son lieu dans la balade de l&apos;accueil.
+          </p>
+          <ProjectsExplorer projects={projects} />
+        </main>
+        <SiteFooter />
+      </div>
     </PageTransition>
   );
 }

@@ -5,16 +5,18 @@ import { CopyButton } from "./CopyButton";
 
 const UNNUMBERED = new Set(["bash", "sh", "shell", "zsh", "console", "plaintext", "text", "txt"]);
 
-/** Glass frame shared by ```fences (rehype-pretty-code) and <CodeBlock>. */
+/** Cadre commun aux blocs ``` (rehype-pretty-code) et à <CodeBlock>. Toujours sombre, même de jour. */
 export function CodeFrame({ title, language, children }: { title?: ReactNode; language?: string; children: ReactNode }) {
   const numbered = !UNNUMBERED.has(language ?? "plaintext");
   return (
-    <div data-code-frame="" data-numbered={numbered ? "" : undefined} className="glass my-2 overflow-hidden rounded-[18px]">
-      <div className="flex items-center justify-between gap-4 border-b border-white/7 py-3 pr-4 pl-5 font-mono text-xs text-muted">
-        <span className="truncate">{title ?? language}</span>
-        <CopyButton size="xs" />
+    <div className="cadre mx-1 my-4">
+      <div data-code-frame="" data-numbered={numbered ? "" : undefined} data-nuit="" className="bg-fond text-encre">
+        <div className="flex items-center justify-between gap-4 border-b-4 border-relief pl-5 text-base">
+          <span className="truncate">{title ?? language}</span>
+          <CopyButton />
+        </div>
+        {children}
       </div>
-      {children}
     </div>
   );
 }
