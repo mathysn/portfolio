@@ -183,6 +183,14 @@
     position: absolute;
     overflow: hidden;
     background: var(--color-nuit);
+    /* Le cadre est ici et pas dans le dessin : au doigt, le dessin suit le défilement avec un temps de retard. */
+    --bord: calc(var(--p) * 2);
+    box-shadow:
+      0 0 0 var(--p) var(--color-nuit),
+      0 0 0 var(--bord) var(--color-clair);
+    @media (max-width: 860px) {
+      --bord: calc(var(--p) * 3);
+    }
     -webkit-tap-highlight-color: transparent;
     canvas {
       display: block;
@@ -205,6 +213,17 @@
     pointer-events: none;
   }
 
+  /* Tant que le moteur n'a pas peint la capture, ni trouvé le nom du lieu */
+  .capture:not([data-peinte]),
+  .capture:not([data-peinte]) + .etiquette,
+  &:not([data-pret]) [data-nom] {
+    opacity: 0;
+  }
+  .capture,
+  .etiquette {
+    transition: opacity 0.2s;
+  }
+
   /* Dernier arrêt */
   .contact h2 {
     font-size: calc(41 * var(--p));
@@ -223,6 +242,47 @@
     }
     @media (scripting: none) {
       opacity: 1;
+    }
+  }
+
+  /* Flèches sur les bords, centrées dans la marge des panneaux (6vw) */
+  .bord {
+    --largeur: min(52px, 4vw);
+    position: absolute;
+    top: calc(50% + 28px);
+    z-index: 4;
+    display: grid;
+    place-items: center;
+    width: var(--largeur);
+    height: 88px;
+    background: var(--color-clair);
+    transform: translateY(-50%);
+    &[data-precedent] {
+      left: calc((6vw - var(--largeur)) / 2);
+    }
+    &[data-suivant] {
+      right: calc((6vw - var(--largeur)) / 2);
+    }
+    &:disabled {
+      visibility: hidden;
+    }
+    &:active {
+      background: var(--color-pousse);
+    }
+    @media (hover: hover) {
+      &:hover {
+        background: var(--color-pousse);
+      }
+    }
+    svg {
+      width: min(30px, 80%);
+      fill: currentColor;
+    }
+    @media (max-width: 860px) {
+      display: none;
+    }
+    @media (scripting: none) {
+      display: none;
     }
   }
 

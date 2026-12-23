@@ -1023,10 +1023,6 @@ export const F = {
     arcades(x, X, w, 1, 15);
   },
 };
-const cadre = (x, t) => {
-  x.r(t.x - 2, t.y - 2, t.w + 4, t.h + 4, 3);
-  x.r(t.x - 1, t.y - 1, t.w + 2, t.h + 2, 0);
-};
 function tree(x, X, s) {
   const n = night(X / W - 0.5);
   x.r(X - 1, QY - 20, 3, 20, 0);
@@ -1073,7 +1069,6 @@ export function street() {
     if (D) {
       fond && fond();
       F[k](x, t.x - 9, t.w + 18, t.y - 9);
-      cadre(x, t);
     }
   };
   // l'espace libre entre le panneau et l'écran, puis le bord extérieur
@@ -1153,7 +1148,6 @@ export function street() {
       mur(x, t.x - 9, t.w + 18, t.y - 7, 0, 2, 1);
       x.r(t.x - 11, t.y - 9, t.w + 22, 3, 0);
       arcades(x, t.x - 9, t.w + 18, 0);
-      cadre(x, t);
       louis(x, round(trou(q)));
     } else {
       fill(x, a, a + W, mob ? 30 : 38, mob ? 38 : 46, 0, 44);
@@ -1189,7 +1183,6 @@ export function street() {
       serre(x, X, t.y - 8, ww, QY - t.y + 8, [48, min(26, t.y - 26)]);
       panes(x, X + 2, t.y + t.h + 4, ww - 4, QY - t.y - t.h - 6);
       x.r(X, QY - 4, ww, 2, 0);
-      cadre(x, t);
       gros(x, q.g ? X + ww + 4 : X - 4, 9, 2);
       gros(x, q.g ? X - 9 : X + ww + 9, 13, 2);
     } else {
@@ -1242,7 +1235,6 @@ export function street() {
         if (i % 12 == 6) x.r(X + i - 1, y + 1, 3, 3, 3);
       }
       x.r(X, t.y - 4, ww, t.h + 8, 0);
-      cadre(x, t);
       x.r(X + 20, t.y + t.h + 4, 3, 30, 0);
       x.r(X + ww - 23, t.y + t.h + 4, 3, 30, 0);
       gros(x, X + 18, 8, 2);
@@ -1285,7 +1277,6 @@ export function street() {
         p += b;
       }
       F.croix(x, X, ww, t.y - 9);
-      cadre(x, t);
       lamp(x, round(trou(q)), 0);
     } else {
       montee(x, C, mw, h);
@@ -1362,7 +1353,6 @@ export function street() {
         arch(x, X + 8 + i, by + 3, 10, QY - by - 3, 0);
         if (i % 34) x.r(X + 10 + i, by + 6, 6, QY - by - 6, 2);
       }
-      cadre(x, t);
       colonne(x, X - 4, QY - t.y + 4, 8);
       colonne(x, X + ww - 4, QY - t.y - 18, 8);
       colonne(x, E + o * 16, 46);
@@ -1392,7 +1382,6 @@ export function street() {
       crayon(x, round(q.g ? a + W - 22 : a + 24), 104);
       incity(x, q.g ? a - 6 : a + W - 20, 26, 86);
       F.partdieu(x, t.x - 9, t.w + 18, t.y - 9);
-      cadre(x, t);
     } else if (D && N < 2) {
       // derrière un titre : les tours à droite du texte
       fill(x, a, a + 40, 40, 60, 0, 90);
@@ -1440,11 +1429,6 @@ export function street() {
       musee(x, a + 8, 114);
     }
   }
-  if (mob)
-    ST.forEach((t) => {
-      x.r(t.x - 3, t.y - 3, t.w + 6, t.h + 6, 3);
-      x.r(t.x - 1, t.y - 1, t.w + 2, t.h + 2, 0);
-    });
   for (let i = 1; i < N; i++) if (SC[i].eau || SC[i - 1].eau) x.r(i * W - 1, QY, 3, H - QY, 0);
   return x;
 }

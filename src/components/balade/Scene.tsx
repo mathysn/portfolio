@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
+import { apresAffichage } from "@/lib/affichage";
 import type { CleLieu } from "@/lib/lieux";
 import { cn } from "@/lib/utils";
 import "./balade.css";
@@ -23,7 +24,7 @@ export function Scene({ lieu, as: Balise = "div", className, children }: ScenePr
   useEffect(() => {
     let demonter: (() => void) | undefined;
     let parti = false;
-    import("./moteur/moteur").then(({ monterScene }) => {
+    apresAffichage(import("./moteur/moteur")).then(({ monterScene }) => {
       if (!parti && zone.current) demonter = monterScene(zone.current, { k: cle, nom, nuit, eau, aube });
     });
     return () => {

@@ -33,19 +33,42 @@ import { boats, live, swan } from "./vie";
 import { scenes } from "./scenes";
 import { paintStage } from "./captures";
 const { sin, floor, round, min, max, abs, ceil, PI } = Math;
-let skyA,
-  skyB,
-  hillD,
-  hillN,
+let ciels = new Map(),
+  collines = [],
+  chantier = 0,
   buf,
   boot = 0,
   voile = 3;
+/* Le ciel (9 lumières, avec ou sans aube) et les collines (jour, nuit) sont longs à dessiner : on les fait à la demande. */
+const ciel = (k, aube) => {
+  const cle = k + (aube ? 9 : 0);
+  if (!ciels.has(cle)) ciels.set(cle, sky(k, aube));
+  return ciels.get(cle);
+};
+const colline = (nuit) => (collines[+nuit] ??= hills(nuit));
+/* La balade les prépare tous quand le navigateur a du temps libre, pour ne rien dessiner pendant un trajet. */
+function preparer() {
+  const ici = ++chantier,
+    reste = [];
+  if (N < 2) return;
+  for (let k = 0; k < 9; k++) reste.push(() => ciel(k, false), () => ciel(k, true));
+  reste.push(
+    () => colline(false),
+    () => colline(true),
+  );
+  const plusTard = window.requestIdleCallback ?? ((f) => setTimeout(f, 30));
+  const suite = () => {
+    if (ici != chantier) return;
+    reste.pop()?.();
+    if (reste.length) plusTard(suite);
+  };
+  plusTard(suite);
+}
 /* Redessine tout ce qui ne bouge pas. À appeler après un changement de taille. */
 export function construire() {
-  skyA = [...Array(9)].map((_, k) => sky(k, false));
-  skyB = [...Array(9)].map((_, k) => sky(k, true));
-  hillD = hills(false);
-  hillN = hills(true);
+  ciels = new Map();
+  collines = [];
+  preparer();
   buf = mk(W, RY);
   regler({ str_: street() });
   trierFenetres(str_);
@@ -59,7 +82,7 @@ export function rideau(couleur) {
 export function fond(n, pr, f = 1) {
   const t = n / 1000;
   const ng = glow(pr);
-  c.drawImage((pr < AUBE - 0.75 ? skyA : skyB)[round(ng * 8)], 0, 0);
+  c.drawImage(ciel(round(ng * 8), pr >= AUBE - 0.75), 0, 0);
   // nuages le jour, étoiles et faisceaux la nuit
   for (let i = 0; i < 8; i++) {
     const w = 30 + rnd(i) * 34,
@@ -95,11 +118,11 @@ export function fond(n, pr, f = 1) {
   {
     const hx = -round(pr * W * f1),
       k = round(ng * 16);
-    if (k < 16) c.drawImage(hillD, hx, 0);
-    if (k == 16) c.drawImage(hillN, hx, 0);
+    if (k < 16) c.drawImage(colline(false), hx, 0);
+    if (k == 16) c.drawImage(colline(true), hx, 0);
     else if (k > 0) {
       buf.globalCompositeOperation = "copy";
-      buf.drawImage(hillN, hx, 0);
+      buf.drawImage(colline(true), hx, 0);
       buf.globalCompositeOperation = "destination-in";
       const pt = buf.createPattern(masks[k], "repeat");
       pt.setTransform(new DOMMatrix().scale(0.5));
