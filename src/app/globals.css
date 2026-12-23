@@ -46,6 +46,11 @@
     scroll-padding-top: 88px;
     background: var(--color-nuit);
     -webkit-text-size-adjust: 100%;
+    /* Pas de barre de défilement : la largeur reste la même d'une page à l'autre, et le chat des fiches montre l'avancée. */
+    scrollbar-width: none;
+    &::-webkit-scrollbar {
+      display: none;
+    }
   }
   body {
     background: var(--fond);
@@ -53,7 +58,7 @@
     font: 400 18px / 1.6 var(--font-sans);
     /* DotGothic16 n'a qu'une graisse, un peu maigre à cette taille. */
     -webkit-text-stroke: 0.35px;
-    scrollbar-color: var(--color-mousse) var(--color-nuit);
+    scrollbar-color: var(--doux) transparent;
   }
   h1,
   h2,
@@ -75,6 +80,10 @@
   :focus-visible {
     outline: 4px solid var(--doux);
     outline-offset: 4px;
+  }
+  /* Le contour ne sert qu'à la touche Tab (attribut posé par SiteHeader). */
+  html[data-sans-contour] :focus-visible {
+    outline: none;
   }
   button:not(:disabled) {
     cursor: pointer;
@@ -101,9 +110,9 @@
 
 /* ───────────────────────── Changement de page ───────────────────────── */
 
-@keyframes disparaitre {
-  to {
-    opacity: 0;
+@keyframes rester {
+  from {
+    opacity: 1;
   }
 }
 @keyframes apparaitre {
@@ -111,15 +120,30 @@
     opacity: 0;
   }
 }
+/* La nouvelle page apparaît par-dessus l'ancienne, qui reste opaque : le fond ne se voit jamais entre les deux. */
 ::view-transition-old(.page-out) {
-  animation: disparaitre 0.18s steps(4) both;
+  animation: rester 0.26s both;
 }
 ::view-transition-new(.page-in) {
-  animation: apparaitre 0.28s 0.1s steps(5) both;
+  animation: apparaitre 0.26s ease-out both;
 }
-/* La barre du haut ne bouge pas pendant que la page change dessous. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+/* La barre du haut a sa propre image, posée au-dessus : elle ne participe pas au fondu. */
+[data-entete] {
+  view-transition-name: entete;
+}
 ::view-transition-group(entete) {
   z-index: 1;
+  animation: none;
+}
+::view-transition-old(entete) {
+  display: none;
+}
+::view-transition-new(entete) {
+  animation: none;
 }
 
 /* ───────────────────────── Briques ───────────────────────── */

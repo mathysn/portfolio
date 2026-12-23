@@ -33,6 +33,7 @@ export function prepare(s) {
       return x.c;
     });
     s.key = "";
+    if (!s.dith.length) s.el.dataset.peinte = ""; // aucune image lisible : on montre l'écran éteint
     if (still) {
       s.q = 16;
       paintStage(s, 0);
@@ -99,4 +100,5 @@ export function paintStage(s, n, f = 1) {
   if (s.col > 0) {
     layer(s.full[s.k], s.col, true);
   }
+  s.el.dataset.peinte = "";
 }

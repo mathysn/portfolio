@@ -159,8 +159,8 @@ export function monterBalade(racine, etapes) {
     sections = $$("main > section"),
     boites = sections.map((s) => s.querySelector("[data-panneau]")),
     points = $$("[data-point]"),
-    precedent = $("[data-precedent]"),
-    suivant = $("[data-suivant]"),
+    precedents = $$("[data-precedent]"), // dans la barre du bas et sur le bord de l'écran
+    suivants = $$("[data-suivant]"),
     nomDuLieu = $("[data-nom]"),
     entete = document.querySelector("[data-entete]");
   const ids = etapes.map((e) => e.id);
@@ -277,6 +277,7 @@ export function monterBalade(racine, etapes) {
     });
     m.scrollLeft = cur * m.clientWidth;
     mesurer();
+    racine.dataset.pret = "";
     programmerCaptures(900);
   };
 
@@ -307,8 +308,8 @@ export function monterBalade(racine, etapes) {
       history.replaceState(null, "", "/" + hash);
   };
   const marquer = () => {
-    precedent.disabled = cur == 0;
-    suivant.disabled = cur == N - 1;
+    for (const b of precedents) b.disabled = cur == 0;
+    for (const b of suivants) b.disabled = cur == N - 1;
     points.forEach((b, i) => (i == cur ? b.setAttribute("aria-current", "step") : b.removeAttribute("aria-current")));
     sections.forEach((s, i) => (s.inert = i != cur));
     entete?.querySelector("[data-lien=contact]")?.toggleAttribute("data-actif", cur == N - 1);
@@ -345,8 +346,8 @@ export function monterBalade(racine, etapes) {
   const pas = (sens) =>
     aller(sens > 0 ? (arrets.find((b) => b > cur) ?? N - 1) : (arrets.findLast((b) => b < cur) ?? 0));
 
-  ecouter(precedent, "click", () => pas(-1));
-  ecouter(suivant, "click", () => pas(1));
+  for (const b of precedents) ecouter(b, "click", () => pas(-1));
+  for (const b of suivants) ecouter(b, "click", () => pas(1));
   points.forEach((b, i) => ecouter(b, "click", () => aller(i, true)));
   ecouter(kc, "click", () => (cat.hop = 1));
   // Liens internes (#mrveto, #contact), y compris ceux de la barre du haut et du plan.

@@ -471,7 +471,7 @@ SCENES.vieux = (a, t, passe, libre, s, e, dt, lieu) => {
   }
   if (e >= 0) guignol(a, s, t, e, libre, lieu);
   // la terrasse
-  const xs = mob ? [a + W * 0.66] : [a + W * 0.33, a + W * 0.47],
+  const xs = mob ? [a + W * 0.78] : [a + W * 0.33, a + W * 0.47],
     y = QY + 21;
   xs.forEach((x, i) => {
     pion(acteur(s, "a" + i, { b: "" }), x - 15, y + 1, 1, false, t, { assis: 1 });
@@ -483,7 +483,7 @@ SCENES.vieux = (a, t, passe, libre, s, e, dt, lieu) => {
   const T0 = 15,
     q = (t - s.t0 + 1) % T0,
     no = floor((t - s.t0 + 1) / T0),
-    x0 = mob ? a + W * 0.28 : a + round(W * 0.1) + 49,
+    x0 = mob ? a + W * 0.4 : a + round(W * 0.1) + 49,
     but = xs[no % xs.length] - 30,
     u = q < 1 ? 0 : q < 5 ? va(q, 1, 5) : q < 7.4 ? 1 : q < 11.4 ? 1 - va(q, 7.4, 11.4) : 0,
     x = x0 + (but - x0) * u,
@@ -509,13 +509,13 @@ SCENES.vieux = (a, t, passe, libre, s, e, dt, lieu) => {
     }
   }
 };
-/* Guignol : à une fenêtre quand la façade est libre, sinon dans un castelet qui sort des pavés */
+/* Guignol : à une fenêtre quand la façade est libre, sinon (et toujours sur téléphone) dans un castelet qui sort des pavés */
 function guignol(a, s, t, e, libre, no) {
-  const f = haut(no, mob ? 0 : W * 0.1, mob ? 44 : W * 0.25) > 66 && libre,
+  const f = !mob && libre && haut(no, W * 0.1, W * 0.25) > 66,
     gx = mob ? a + 22 : libre ? a + round(W * 0.1) + 29 : a + 47,
     o = min(va(e, 0, 0.4), 1 - va(e, 7.5, 8)),
     w = round(17 * o);
-  let gy = QY - (mob ? 40 : 44);
+  let gy = QY - 44;
   c.save();
   if (!f) {
     const S0 = QY + 17;

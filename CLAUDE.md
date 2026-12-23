@@ -42,6 +42,8 @@ Lyon en pixels et en quatre couleurs, des chats qui y vivent. Simple, vert, un p
 - **Formes** : pas d'arrondi, pas d'ombre douce, pas de flou, pas de dégradé (le passage d'un vert à l'autre se fait en tramage de Bayer 4x4). Utilitaires : `cadre` (bord de 4px aux coins entaillés, dessiné en ombre : prévoir 4px autour), `btn`, `btn-clair`, `lien`, `fleche` (petit triangle devant le choix actif d'un menu).
 - **Texte sur un décor** : seuls les grands titres se posent directement sur le ciel. Le petit texte va dans un panneau `cadre bg-fond` marqué `data-panneau`.
 - **Mouvement** : transitions par paliers (`ease-pas`), jamais de rebond. Exigences de Mathys pour les scènes : rien de saccadé, rien de caché par un panneau, aucun chat qui se téléporte, et un trajet lent. Tout est figé sous `prefers-reduced-motion`.
+- **Contour de focus** : seulement à la touche Tab (`data-sans-contour` sur `<html>`, posé par `SiteHeader`). Mathys ne veut pas le voir au clic ni aux flèches ; dans un menu, le triangle suffit.
+- **Barre de défilement** : masquée partout (Mathys la déteste). Sur une fiche, le chat du bas montre l'avancée.
 - **Icônes** : `ui/Picto.tsx`, dessinées en pixels. Pas de bibliothèque d'icônes.
 - **Ton éditorial** : français, première personne, phrases courtes et factuelles, ni superlatifs ni emoji.
 
@@ -104,11 +106,14 @@ Du canvas 2D sans bibliothèque, en JavaScript (exclu des règles TypeScript dan
 ## Conventions UI
 - Colonne de page : `gutter` (gouttières 20 → 32 → 48 → 64 → 120px + `max-w-[1440px]`). Paliers Tailwind standards.
 - Cibles tactiles ≥ 44px. Survols sous `@media (hover: hover)`.
-- Balade : flèches, clavier, molette (un cran = un arrêt), glissement au doigt, points de la barre et plan. L'adresse suit l'arrêt (`/#mrveto`), et « Retour » d'une fiche ramène au bon lieu.
+- Balade : flèches, clavier, molette (un cran = un arrêt), glissement au doigt, points de la barre et plan. Sur ordinateur, deux grands boutons (`.bord`) sont aussi centrés sur les côtés, dans la marge de 6vw ; pas sur mobile. L'adresse suit l'arrêt (`/#mrveto`), et « Retour » d'une fiche ramène au bon lieu.
 - Titre d'une fiche (`ProjectHero`) : dès `lg`, sur **une seule ligne**. Sa taille baisse selon le nombre de caractères (`--chars`, unités `cqi`).
 - Prose des fiches : **sans** césure (Mathys ne veut pas de mots coupés par un tiret).
 
 ## Pièges déjà rencontrés (ne pas les réintroduire)
+- **Changement de page** : la barre du haut garde un `view-transition-name` fixe en CSS. Avec `<ViewTransition default="none">`, React ne lui en donnait pas : elle était prise dans le fondu et clignotait. L'ancienne page reste opaque sous la nouvelle, pour ne pas voir le fond entre les deux.
+- **Pas de long calcul au montage d'une page** : le navigateur fige l'image jusqu'à la fin du rendu. Charger le moteur avec `apresAffichage()` (`src/lib/affichage.ts`), et ne dessiner ciels et collines qu'à la demande (`rendu.js`).
+- **Au doigt, le dessin suit le défilement avec un temps de retard.** Ce qui doit coller à un élément HTML (le cadre d'une capture) se fait en CSS sur cet élément, pas dans le canvas.
 - **Ne jamais importer `balade/moteur/*` de façon statique dans un composant** : les modules créent des canvas dès l'import et feraient échouer le rendu serveur. Toujours `import("./moteur/moteur")` dans un `useEffect`.
 - Le moteur garde un seul état partagé : deux scènes montées en même temps se marcheraient dessus. Toujours appeler la fonction de nettoyage au démontage.
 - La police DotGothic16 est en local (`src/app/fonts/`, latin seulement) : la version de `next/font/google` ajoute des milliers de caractères japonais.

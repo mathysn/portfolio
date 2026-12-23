@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, type CSSProperties } from "react";
 import { ContactMenu } from "@/components/contact/ContactMenu";
 import type { Etape } from "@/lib/lieux";
+import { apresAffichage } from "@/lib/affichage";
 import { site } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import "./balade.css";
@@ -26,6 +27,14 @@ function Nom() {
         </span>
       ))}
     </h1>
+  );
+}
+
+function Fleche({ sens }: { sens: "gauche" | "droite" }) {
+  return (
+    <svg viewBox="0 0 10 10" aria-hidden="true" shapeRendering="crispEdges">
+      <path d={sens === "gauche" ? "M6 1h2v8H6V8H5V7H4V6H3V4h1V3h1V2h1z" : "M2 1h2v1h1v1h1v1h1v2H6v1H5v1H4v1H2z"} />
+    </svg>
   );
 }
 
@@ -80,7 +89,7 @@ export function Balade({ etapes }: { etapes: Etape[] }) {
   useEffect(() => {
     let demonter: (() => void) | undefined;
     let parti = false;
-    import("./moteur/moteur").then(({ monterBalade }) => {
+    apresAffichage(import("./moteur/moteur")).then(({ monterBalade }) => {
       if (!parti && racine.current) demonter = monterBalade(racine.current, etapes);
     });
     return () => {
@@ -134,11 +143,17 @@ export function Balade({ etapes }: { etapes: Etape[] }) {
       <canvas data-personnages="" aria-hidden="true" />
       <canvas data-chat="" aria-hidden="true" />
 
+      {/* Sur ordinateur, les mêmes flèches en grand sur les bords de l'écran. */}
+      <button type="button" data-precedent="" className="bord cadre" aria-label="Étape précédente">
+        <Fleche sens="gauche" />
+      </button>
+      <button type="button" data-suivant="" className="bord cadre" aria-label="Étape suivante">
+        <Fleche sens="droite" />
+      </button>
+
       <nav data-barre="" className="barre cadre" aria-label="Plan de la balade">
         <button type="button" data-precedent="" aria-label="Étape précédente">
-          <svg viewBox="0 0 10 10" aria-hidden="true" shapeRendering="crispEdges">
-            <path d="M6 1h2v8H6V8H5V7H4V6H3V4h1V3h1V2h1z" />
-          </svg>
+          <Fleche sens="gauche" />
         </button>
         <div>
           <p data-nom="" aria-live="polite">
@@ -159,9 +174,7 @@ export function Balade({ etapes }: { etapes: Etape[] }) {
           </ul>
         </div>
         <button type="button" data-suivant="" aria-label="Étape suivante">
-          <svg viewBox="0 0 10 10" aria-hidden="true" shapeRendering="crispEdges">
-            <path d="M2 1h2v1h1v1h1v1h1v2H6v1H5v1H4v1H2z" />
-          </svg>
+          <Fleche sens="droite" />
         </button>
       </nav>
 
